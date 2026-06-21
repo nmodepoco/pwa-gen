@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Generator - Nanzz</title>
+    <meta name="theme-color" content="#6366f1">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #171717;
+            --accent: #6366f1;
+            --text: #fafafa;
+            --text2: #a3a3a3;
+            --border: #262626;
+            --success: #22c55e;
+            --red: #ef4444;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 480px;
+            width: 100%;
+            padding-top: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0 24px;
+        }
+        .header .icon { font-size: 52px; margin-bottom: 12px; }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .brand { color: #6366f1; font-size: 12px; font-weight: 600; letter-spacing: 2px; margin-top: 4px; }
+        .header p { color: var(--text2); font-size: 14px; margin-top: 8px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: #0a0a0a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: 0.2s;
+        }
+        .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+        .url-preview {
+            margin-top: 8px;
+            padding: 10px 14px;
+            background: #0a0a0a;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--accent);
+            font-family: 'Courier New', monospace;
+            border: 1px solid var(--border);
+            word-break: break-all;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 10px;
+        }
+        .btn-deploy {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        }
+        .btn-deploy:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99,102,241,0.5);
+        }
+        .btn-deploy:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .result-card {
+            background: var(--card);
+            border: 2px solid var(--success);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 16px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .result-card.show { display: block; }
+        .result-card h3 { color: var(--success); font-size: 20px; margin-bottom: 8px; }
+        .result-card .url-box {
+            background: #0a0a0a;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--success);
+            word-break: break-all;
+            margin: 12px 0;
+            border: 1px solid var(--border);
+        }
+        .btn-row { display: flex; gap: 8px; }
+        .btn-copy {
+            padding: 10px 16px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .btn-visit {
+            padding: 10px 16px;
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .status {
+            text-align: center;
+            color: var(--text2);
+            font-size: 13px;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+        .status.error { color: var(--red); }
+        .status.success { color: var(--success); }
+        .examples {
+            margin-top: 24px;
+            padding: 16px;
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .examples h4 { color: var(--text2); font-size: 12px; text-transform: uppercase; margin-bottom: 10px; }
+        .example-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: #0a0a0a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+            font-size: 13px;
+            margin-bottom: 6px;
+            transition: 0.2s;
+        }
+        .example-btn:hover { border-color: var(--accent); }
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">🔧</div>
+            <h1>PWA Generator</h1>
+            <div class="brand">by NANZZ</div>
+            <p>Bikin website apa aja jadi aplikasi PWA dalam 1 klik</p>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label>📱 Nama Aplikasi</label>
+                <input type="text" id="appName" placeholder="Contoh: TikTok Lite, WA Web" maxlength="30" autocomplete="off">
+                <div class="url-preview" id="urlPreview">
+                    https://nanzzpwa-{appname}.vercel.app
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🔗 URL Website Target</label>
+                <input type="url" id="targetURL" placeholder="https://example.com" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>🖼️ URL Ikon (opsional)</label>
+                <input type="url" id="iconURL" placeholder="https://..." value="https://cdn-icons-png.flaticon.com/512/1828/1828911.png" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>🎨 Warna Tema</label>
+                <input type="color" id="themeColor" value="#6366f1" style="height:44px;padding:4px;cursor:pointer;">
+            </div>
+        </div>
+
+        <button class="btn btn-deploy" id="deployBtn" onclick="deployPWA()">
+            🚀 Deploy PWA Sekarang
+        </button>
+
+        <div class="status" id="status"></div>
+
+        <div class="result-card" id="resultCard">
+            <h3>✅ Deploy Sukses!</h3>
+            <p style="color:var(--text2);font-size:14px;">PWA kamu sudah live:</p>
+            <div class="url-box" id="resultURL"></div>
+            <div class="btn-row">
+                <button class="btn-copy" onclick="copyURL()">📋 Copy URL</button>
+                <a class="btn-visit" id="visitLink" href="#" target="_blank">🔗 Buka →</a>
+            </div>
+        </div>
+
+        <div class="examples">
+            <h4>🎯 Contoh Cepat</h4>
+            <button class="example-btn" onclick="setExample('TikTok Lite','https://tiktok.com','https://cdn-icons-png.flaticon.com/512/3046/3046121.png','#ff0050')">
+                🎵 TikTok Lite
+            </button>
+            <button class="example-btn" onclick="setExample('WhatsApp Web','https://web.whatsapp.com','https://cdn-icons-png.flaticon.com/512/733/733585.png','#25D366')">
+                💬 WhatsApp Web
+            </button>
+            <button class="example-btn" onclick="setExample('YouTube Music','https://music.youtube.com','https://cdn-icons-png.flaticon.com/512/174/174872.png','#FF0000')">
+                🎵 YouTube Music
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const appNameInput = document.getElementById('appName');
+        const urlPreview = document.getElementById('urlPreview');
+
+        // Live URL preview
+        appNameInput.addEventListener('input', () => {
+            const name = appNameInput.value.trim();
+            if (name) {
+                const sanitized = name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+                urlPreview.textContent = `https://nanzzpwa-${sanitized}.vercel.app`;
+            } else {
+                urlPreview.textContent = 'https://nanzzpwa-{appname}.vercel.app';
+            }
+        });
+
+        // Set example
+        function setExample(name, url, icon, color) {
+            document.getElementById('appName').value = name;
+            document.getElementById('targetURL').value = url;
+            document.getElementById('iconURL').value = icon;
+            document.getElementById('themeColor').value = color;
+            appNameInput.dispatchEvent(new Event('input'));
+        }
+
+        // Deploy function
+        async function deployPWA() {
+            const appName = appNameInput.value.trim();
+            const targetURL = document.getElementById('targetURL').value.trim();
+            const iconURL = document.getElementById('iconURL').value.trim();
+            const themeColor = document.getElementById('themeColor').value;
+            const deployBtn = document.getElementById('deployBtn');
+            const status = document.getElementById('status');
+            const resultCard = document.getElementById('resultCard');
+
+            // Validasi
+            if (!appName) {
+                alert('❌ Nama aplikasi wajib diisi!');
+                appNameInput.focus();
+                return;
+            }
+            if (!targetURL) {
+                alert('❌ URL website target wajib diisi!');
+                document.getElementById('targetURL').focus();
+                return;
+            }
+
+            // UI loading state
+            deployBtn.disabled = true;
+            deployBtn.innerHTML = '<span class="spinner"></span> Deploying...';
+            status.textContent = '🚀 Mengirim ke Vercel...';
+            status.className = 'status';
+            resultCard.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/deploy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        appName,
+                        targetURL,
+                        iconURL,
+                        themeColor
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Sukses!
+                    resultCard.classList.add('show');
+                    document.getElementById('resultURL').textContent = data.pwaURL;
+                    document.getElementById('visitLink').href = data.pwaURL;
+                    
+                    status.textContent = `✅ ${data.message}`;
+                    status.className = 'status success';
+                    
+                    deployBtn.innerHTML = '✅ Deploy Sukses!';
+                    deployBtn.style.background = '#22c55e';
+                    
+                    setTimeout(() => {
+                        deployBtn.disabled = false;
+                        deployBtn.innerHTML = '🚀 Deploy Lagi';
+                        deployBtn.style.background = '';
+                    }, 3000);
+                } else {
+                    throw new Error(data.error || 'Gagal deploy');
+                }
+            } catch (error) {
+                status.textContent = `❌ Error: ${error.message}`;
+                status.className = 'status error';
+                deployBtn.disabled = false;
+                deployBtn.innerHTML = '🚀 Coba Lagi';
+            }
+        }
+
+        // Copy URL
+        function copyURL() {
+            const url = document.getElementById('resultURL').textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('📋 URL berhasil dicopy!');
+            }).catch(() => {
+                prompt('Copy URL ini:', url);
+            });
+        }
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                deployPWA();
+            }
+        });
